@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartToolBox</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f7fb;color:#172033}
+header{background:#142b52;color:white;text-align:center;padding:30px 15px}
+header h1{font-size:32px;margin:0}
+main{max-width:700px;margin:25px auto;padding:15px}
+.tool{background:white;padding:20px;margin:18px 0;border-radius:14px;box-shadow:0 3px 12px #ddd}
+textarea,input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
+button{background:#1769e0;color:white;border:0;padding:12px 18px;border-radius:8px}
+.result{color:#1769e0;font-weight:bold}
+a{display:inline-block;margin-top:12px}
+footer{text-align:center;padding:25px;color:#667}
+</style>
+</head>
+<body>
+<header>
+<h1>SmartToolBox</h1>
+<p>Free Online Tools For Everyone</p>
+</header>
+<main>
+<h2>Our Free Tools</h2>
+
+<div class="tool">
+<h3>Word Counter</h3>
+<textarea id="words" rows="5" placeholder="Write your text here..." oninput="countWords()"></textarea>
+<p class="result" id="result">Words: 0 | Characters: 0</p>
+</div>
+
+<div class="tool">
+<h3>Image Compressor</h3>
+<input type="file" id="photo" accept="image/*">
+<button onclick="compress()">Compress Image</button>
+<p id="status"></p>
+<a id="download" style="display:none">Download Image</a>
+</div>
+
+<div class="tool">
+<h3>Image Resizer</h3>
+<input type="file" id="resizePhoto" accept="image/*">
+<input type="number" id="width" placeholder="Enter new width">
+<button onclick="resize()">Resize Image</button>
+<p id="resizeStatus"></p>
+<a id="resizeDownload" style="display:none">Download Resized Image</a>
+</div>
+</main>
+<footer>© 2026 SmartToolBox</footer>
+
+<script>
+function countWords(){
+let t=document.getElementById("words").value;
+let w=t.trim()?t.trim().split(/\s+/).length:0;
+document.getElementById("result").textContent="Words: "+w+" | Characters: "+t.length;
+}
+
+function processImage(file,width,quality,linkId,statusId){
+if(!file){alert("Select an image first");return;}
+let img=new Image();
+img.onload=function(){
+let w=width||img.width;
+let h=Math.round(img.height*w/img.width);
+let c=document.createElement("canvas");
+c.width=w;c.height=h;
+c.getContext("2d").drawImage(img,0,0,w,h);
+c.toBlob(function(blob){
+let url=URL.createObjectURL(blob);
+let a=document.getElementById(linkId);
+a.href=url;a.download="smarttoolbox-image.jpg";
+a.style.display="inline-block";
+document.getElementById(statusId).textContent="Done! Your image is ready.";
+},"image/jpeg",quality);
+};
+img.src=URL.createObjectURL(file);
+}
+
+function compress(){
+let f=document.getElementById("photo").files[0];
+processImage(f,0,0.65,"download","status");
+}
+function resize(){
+let f=document.getElementById("resizePhoto").files[0];
+let w=Number(document.getElementById("width").value);
+if(!w||w<1){alert("Enter a valid width");return;}
+processImage(f,w,0.9,"resizeDownload","resizeStatus");
+}
+</script>
+</body>
+</html>
